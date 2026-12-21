@@ -154,11 +154,14 @@
     document.getElementById("gateerr").textContent = msg || "";
     document.getElementById("keyin").focus();
   }
+  let busy = false;
   document.getElementById("gateform").addEventListener("submit", async e => {
     e.preventDefault();
     const key = document.getElementById("keyin").value.trim();
-    if (!key) return;
+    if (!key || busy) return;   // a second Enter while the first unlock runs would open the page twice
+    busy = true;
     try { await open(key); } catch (err) { ask(err.message === "wrong key" ? "That's not the key." : "Couldn't load: " + err.message); }
+    finally { busy = false; }
   });
   let saved = null;
   try { saved = localStorage.getItem("hb-key"); } catch (e) { saved = null; }
